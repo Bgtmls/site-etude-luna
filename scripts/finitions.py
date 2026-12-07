@@ -9,6 +9,10 @@
 3. Traduit en français l'écran de mot de passe du module encrypted-pages (textes anglais écrits en dur).
    ⚠️ Pas d'apostrophe droite ' dans les traductions (elle casserait le script) : utiliser ’.
 
+4. Isole la mémoire du module encrypted-pages : ses clés sessionStorage reçoivent le suffixe
+   « :site-etude-luna ». Sans cela, les sites protégés hébergés sur bgtmls.github.io (Grimoire, Luna,
+   AELIOS) partagent la même mémoire d'onglet et s'injectent mutuellement des pages → erreurs 404.
+
 Usage : python3 scripts/finitions.py <dossier du site construit>
 """
 import re
@@ -64,3 +68,23 @@ for f in list(site.rglob("*.js")) + list(site.rglob("*.html")):
         translated += 1
 print(f"Écran de mot de passe traduit en français ({translated} fichier(s))." if translated
       else "Écran de mot de passe : rien à traduire (site non protégé, ou module modifié).")
+
+# Mémoire propre à ce site (voir point 4 plus haut). Les clés d'origine restent au site Grimoire.
+STORAGE = {
+    '"encrypted-pages-passwords"': '"encrypted-pages-passwords:site-etude-luna"',
+    '"encrypted-pages:decryptedShadowEntries"': '"encrypted-pages:decryptedShadowEntries:site-etude-luna"',
+}
+isolated = 0
+for f in site.rglob("*.js"):
+    text = f.read_text(encoding="utf-8", errors="replace")
+    new = text
+    for old, mine in STORAGE.items():
+        new = new.replace(old, mine)
+    if new != text:
+        f.write_text(new, encoding="utf-8")
+    if all(mine in new for mine in STORAGE.values()):
+        isolated += 1
+if any("data-encrypted=" in p.read_text(encoding="utf-8") for p in site.rglob("*.html")) and not isolated:
+    sys.exit("ERREUR : clés de mémoire du module encrypted-pages introuvables (module modifié ?). "
+             "Sans isolement, les sites protégés se mélangent (erreurs 404).")
+print(f"Mémoire du module de mot de passe isolée pour ce site ({isolated} fichier(s)).")

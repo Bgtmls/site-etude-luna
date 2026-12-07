@@ -49,3 +49,8 @@ push sur `main`, et robot `mettre-a-jour-site-luna.yml` du coffre (si `SITE_DISP
 - Construction locale hors du dépôt : `LUNA_PASSWORD=<mot de TEST> BUILD_DIR=… scripts/build-local.sh <Quartz 5.4.2 après npm ci> <racine du coffre>`
   (et une fois sans la variable). Puis navigateur 390 px, clair et sombre.
 - Icône : croissant de lune dessiné pour ce site. Jamais la couverture ni des pages du livre (droit d'auteur).
+
+## Plusieurs sites protégés sur bgtmls.github.io
+Les sites Grimoire, Luna et AELIOS partagent la même adresse de base, donc la même mémoire d’onglet du navigateur.
+Le script de finitions renomme les clés `sessionStorage` du module encrypted-pages avec le suffixe `:site-etude-luna`
+(sinon un site affiche les pages de l’autre → erreurs 404). Le test vérifie ce suffixe : ne pas le retirer.

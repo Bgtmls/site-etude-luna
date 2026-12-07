@@ -18,6 +18,10 @@ must("flashcard-front" not in everything, "cartes lisibles sans mot de passe")
 must('<script src="./static/revision.js" defer></script></head>' in revision, "script du quiz absent de l'en-tête de Révision")
 must("Saisis le mot de passe" in everything and "This page is encrypted" not in everything, "écran de mot de passe non traduit")
 must("Page protégée" in index, "titre d'onglet non masqué")
+scripts = "".join(f.read_text(encoding="utf-8", errors="replace") for f in site.rglob("*.js"))
+must('"encrypted-pages:decryptedShadowEntries:site-etude-luna"' in scripts
+     and '"encrypted-pages:decryptedShadowEntries"' not in scripts,
+     "mémoire du module de mot de passe partagée avec les autres sites (risque d'erreurs 404)")
 if errors:
     print("❌ " + "\n❌ ".join(errors)); sys.exit(1)
 print("✅ Test du site protégé réussi (tout chiffré, quiz branché, écran en français).")
