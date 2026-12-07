@@ -1,0 +1,97 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/jackyzha0/quartz/v5.4.2/quartz/plugins/quartz-plugins.schema.json
+# Configuration du site « Étude de Luna » (protégé par mot de passe).
+# On part des réglages par défaut de Quartz (extends: default) et on n'écrit ici QUE ce qui change.
+# Voir CLAUDE.md pour les conventions.
+extends: default
+configuration:
+  pageTitle: "Étude de Luna"
+  pageTitleSuffix: " · Étude de Luna"
+  # Navigation classique (une page = un chargement) : le quiz de la page Révision démarre à chaque chargement.
+  enableSPA: false
+  enablePopovers: true
+  analytics: null # aucun outil de statistiques / pistage
+  locale: fr-FR
+  baseUrl: bgtmls.github.io/site-etude-luna
+  publishAssets: referenced
+  slugs:
+    stripDiacritics: true # adresses sans accents
+  contentIndex:
+    enableSiteMap: false # pas de plan du site ni de flux RSS : ils listeraient les pages en clair
+    enableRSS: false
+  ignorePatterns:
+    - private
+    - templates
+    - .obsidian
+    - "**/*.base"
+    - "**/Modèles/**"
+    - "**/Bases/**"
+    - "**/Pièces jointes/**"
+  theme:
+    fontOrigin: googleFonts
+    cdnCaching: true
+    typography:
+      title: Jost
+      header: Jost
+      body: Source Serif 4
+      code: JetBrains Mono
+    colors:
+      lightMode:
+        light: "#f6f6fb" # papier lunaire
+        lightgray: "#dddcec"
+        gray: "#6f6d8c"
+        darkgray: "#2b2a45" # texte
+        dark: "#16152b" # titres
+        secondary: "#5b4bb7" # liens : violet
+        tertiary: "#2f8f9d" # survol : bleu-vert
+        highlight: "rgba(91, 75, 183, 0.10)"
+        textHighlight: "#c4b5fd88"
+      darkMode:
+        light: "#0e0f1f" # nuit
+        lightgray: "#262842"
+        gray: "#9a98b8"
+        darkgray: "#dcdaf0" # texte
+        dark: "#f3f2fc" # titres
+        secondary: "#c4b5fd" # liens : lavande
+        tertiary: "#7dd3c0" # survol : clair de lune bleuté
+        highlight: "rgba(196, 181, 253, 0.10)"
+        textHighlight: "#5b4bb788"
+plugins:
+  # Site PROTÉGÉ : chaque page est chiffrée avec le mot de passe ajouté par scripts/prepare.py
+  # (secret GitHub LUNA_PASSWORD). Titres, liens et étiquettes cachés tant que le mot de passe n'est pas saisi.
+  - source: "@quartz-community/encrypted-pages"
+    enabled: true
+    options:
+      unlistWhenEncrypted: true
+  # Ces modules affichent le titre ou des extraits HORS de la zone chiffrée : désactivés.
+  # Le vrai titre est remis en tête du contenu chiffré par scripts/prepare.py.
+  - source: "@quartz-community/article-title"
+    enabled: false
+  - source: "@quartz-community/table-of-contents"
+    enabled: false
+  - source: "@quartz-community/og-image" # images de partage avec le titre de la page
+    enabled: false
+  # Panneau « Properties » (en anglais) : désactivé
+  - source: "@quartz-community/note-properties"
+    enabled: false
+  - source: "@quartz-community/tag-list" # étiquettes affichées hors de la zone chiffrée
+    enabled: false
+  # Les cases à cocher restent de simples affichages (sinon Quartz détourne celles des cartes)
+  - source: "@quartz-community/obsidian-flavored-markdown"
+    options:
+      enableCheckbox: false
+  - source: "@quartz-community/footer"
+    options:
+      links:
+        Tableau de bord: https://bgtmls.github.io/site-etude-luna/
+        Révision: https://bgtmls.github.io/site-etude-luna/Revision
+        Glossaire: https://bgtmls.github.io/site-etude-luna/Glossaire
+  - source: "@quartz-community/explorer"
+    options:
+      folderDefaultState: collapsed
+  # inutiles ici : formules mathématiques (chargées depuis un autre site) et fichier CNAME (domaine personnalisé)
+  - source: "@quartz-community/latex"
+    enabled: false
+  - source: "@quartz-community/cname"
+    enabled: false
+  - source: "@quartz-community/breadcrumbs" # fil d'Ariane : afficherait le titre en clair
+    enabled: false

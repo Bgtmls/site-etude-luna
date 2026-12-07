@@ -1,0 +1,536 @@
+@use "./variables.scss" as *;
+
+// =====================================================================
+// Thème « lunaire » — Étude de Luna (repris du Grimoire d'étude, couleurs nuit / argent / violet)
+// Les couleurs de base (fond, texte, liens) sont dans quartz.config.yaml.
+// Ici : finitions, badges, barre de progression, cartes retournables, page Révision.
+// Mobile d'abord : les règles de base visent le téléphone, puis on élargit.
+// =====================================================================
+
+:root {
+  --grim-radius: 14px;
+  --grim-shadow: 0 1px 2px rgba(28, 27, 51, 0.08), 0 6px 18px rgba(28, 27, 51, 0.08);
+  --grim-card-front: #ffffff;
+  --grim-card-back: #ece9fb;
+  --grim-gold: #5b4bb7; // accent : violet lunaire
+  --grim-ink: #1c1b33;
+  // badges : fond / texte
+  --b-chapitre-bg: #e4e0fb;
+  --b-chapitre-fg: #3f3191;
+  --b-notion-bg: #dcf1f3;
+  --b-notion-fg: #1d5f68;
+  --b-pratique-bg: #f6e3f1;
+  --b-pratique-fg: #7d2a66;
+  --b-methode-bg: #f3e8c4;
+  --b-methode-fg: #6b4c0c;
+  --b-lecon-bg: #f3e8c4;
+  --b-lecon-fg: #6b4c0c;
+  --b-vocabulaire-bg: #f3e8c4;
+  --b-vocabulaire-fg: #6b4c0c;
+  --b-source-bg: #dcefe3;
+  --b-source-fg: #1f5e3a;
+  --b-personne-bg: #dde8f7;
+  --b-personne-fg: #1f4a85;
+  --b-reference-bg: #e3e7f0;
+  --b-reference-fg: #333d55;
+  --b-autre-bg: #e9e8f2;
+  --b-autre-fg: #3d3b55;
+}
+
+:root[saved-theme="dark"] {
+  --grim-shadow: 0 1px 2px rgba(0, 0, 0, 0.45), 0 6px 18px rgba(0, 0, 0, 0.4);
+  --grim-card-front: #1a1a33;
+  --grim-card-back: #262447;
+  --grim-gold: #c4b5fd; // accent : lavande
+  --grim-ink: #eceaf8;
+  --b-chapitre-bg: #2e2763;
+  --b-chapitre-fg: #d8d0ff;
+  --b-notion-bg: #133c42;
+  --b-notion-fg: #b4ecf1;
+  --b-pratique-bg: #4a1d3f;
+  --b-pratique-fg: #f5c2e8;
+  --b-methode-bg: #4a3a12;
+  --b-methode-fg: #f6dc95;
+  --b-lecon-bg: #4a3a12;
+  --b-lecon-fg: #f6dc95;
+  --b-vocabulaire-bg: #4a3a12;
+  --b-vocabulaire-fg: #f6dc95;
+  --b-source-bg: #1f4030;
+  --b-source-fg: #bfe8cf;
+  --b-personne-bg: #1f3352;
+  --b-personne-fg: #c6dbfa;
+  --b-reference-bg: #2a3045;
+  --b-reference-fg: #d4dbec;
+  --b-autre-bg: #2b2a40;
+  --b-autre-fg: #dcdaf0;
+}
+
+// ---------------------------------------------------------------------
+// Typographie et ambiance
+// ---------------------------------------------------------------------
+
+body {
+  font-size: 17px;
+  line-height: 1.7;
+}
+
+html {
+  background: var(--light);
+}
+
+.page-title,
+.page-title a {
+  letter-spacing: 0.04em;
+  color: var(--grim-gold) !important;
+}
+
+h1.article-title {
+  font-weight: 700;
+  line-height: 1.2;
+  font-size: 2rem;
+}
+
+article h2,
+article h3 {
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+article h2 {
+  font-size: 1.6rem;
+  border-bottom: 1px solid var(--lightgray);
+  padding-bottom: 0.2rem;
+
+  &::before {
+    content: "☾ ";
+    color: var(--grim-gold);
+    font-size: 0.8em;
+  }
+}
+
+article blockquote {
+  border-left: 3px solid var(--grim-gold);
+  background: var(--highlight);
+  border-radius: 0 var(--grim-radius) var(--grim-radius) 0;
+  padding: 0.3rem 1rem;
+  font-style: italic;
+}
+
+article table {
+  border-radius: 8px;
+}
+
+article th {
+  background: var(--highlight);
+}
+
+// ---------------------------------------------------------------------
+// Badges de type (leçon, vocabulaire, source, personne…)
+// ---------------------------------------------------------------------
+
+.type-badges {
+  margin: 0 0 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.type-badge {
+  display: inline-block;
+  padding: 0.15rem 0.75rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  background: var(--b-autre-bg);
+  color: var(--b-autre-fg);
+}
+
+.type-lecon {
+  background: var(--b-lecon-bg);
+  color: var(--b-lecon-fg);
+}
+.type-vocabulaire {
+  background: var(--b-vocabulaire-bg);
+  color: var(--b-vocabulaire-fg);
+}
+.type-source {
+  background: var(--b-source-bg);
+  color: var(--b-source-fg);
+}
+.type-personne {
+  background: var(--b-personne-bg);
+  color: var(--b-personne-fg);
+}
+.type-reference {
+  background: var(--b-reference-bg);
+  color: var(--b-reference-fg);
+}
+.type-numero {
+  background: transparent;
+  color: var(--gray);
+  border: 1px solid var(--lightgray);
+}
+
+// ---------------------------------------------------------------------
+// Page d'accueil : progression sur 100 leçons
+// ---------------------------------------------------------------------
+
+.progress-block {
+  background: var(--grim-card-front);
+  border: 1px solid var(--lightgray);
+  border-radius: var(--grim-radius);
+  box-shadow: var(--grim-shadow);
+  padding: 1rem 1.1rem 1.2rem;
+  margin: 0 0 1.5rem;
+}
+
+.progress-title {
+  margin: 0 0 0.6rem;
+  font-size: 1.1rem;
+
+  strong {
+    font-size: 1.5rem;
+    color: var(--grim-gold);
+  }
+}
+
+.progress-bar {
+  height: 14px;
+  border-radius: 999px;
+  background: var(--lightgray);
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  min-width: 6px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--grim-gold), var(--secondary));
+}
+
+.progress-pct {
+  margin: 0.3rem 0 0.8rem;
+  text-align: right;
+  font-size: 0.85rem;
+  color: var(--gray);
+}
+
+.progress-grid {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 3px;
+}
+
+.progress-cell {
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  font-size: 0.6rem;
+  line-height: 1;
+  color: var(--gray);
+  background: var(--highlight);
+
+  &.done {
+    background: var(--grim-gold);
+    color: var(--light);
+    font-weight: 700;
+  }
+}
+
+@media (min-width: 600px) {
+  .progress-cell {
+    font-size: 0.75rem;
+  }
+}
+
+// ---------------------------------------------------------------------
+// Cartes de révision retournables (CSS seul, sans JavaScript)
+// <label class="flashcard"><input class="flashcard-toggle"> <span class="flashcard-inner">…
+// ---------------------------------------------------------------------
+
+.flashcards {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.9rem;
+  margin: 1rem 0 1.5rem;
+}
+
+@media (min-width: 640px) {
+  .flashcards {
+    grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  }
+}
+
+.flashcard {
+  display: block;
+  position: relative;
+  perspective: 1200px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+// la case à cocher cachée qui mémorise « retournée / pas retournée »
+.flashcard > input {
+  position: absolute !important;
+  opacity: 0 !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: 0 !important;
+  clip-path: inset(50%);
+  pointer-events: none;
+  appearance: none;
+}
+
+.flashcard-inner {
+  display: grid; // les deux faces sont empilées : la carte prend la hauteur de la plus grande
+  transition: transform 0.55s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transform-style: preserve-3d;
+  min-height: 8.5rem;
+}
+
+.flashcard-face {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.35rem;
+  padding: 1rem 1.1rem;
+  border-radius: var(--grim-radius);
+  border: 1px solid var(--lightgray);
+  box-shadow: var(--grim-shadow);
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  overflow-wrap: anywhere;
+}
+
+.flashcard-front {
+  background: var(--grim-card-front);
+  border-top: 4px solid var(--grim-gold);
+}
+
+.flashcard-back {
+  background: var(--grim-card-back);
+  border-top: 4px solid var(--secondary);
+  transform: rotateY(180deg);
+}
+
+.flashcard-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gray);
+}
+
+.flashcard-text {
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--darkgray);
+}
+
+.flashcard-front .flashcard-text {
+  font-weight: 600;
+  color: var(--dark);
+}
+
+.flashcard-hint {
+  font-size: 0.72rem;
+  color: var(--gray);
+  font-style: italic;
+}
+
+.flashcard > input:checked + .flashcard-inner {
+  transform: rotateY(180deg);
+}
+
+.flashcard > input:focus-visible + .flashcard-inner .flashcard-face {
+  outline: 3px solid var(--tertiary);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .flashcard:hover .flashcard-face {
+    border-color: var(--grim-gold);
+  }
+}
+
+// Sans animation si l'appareil le demande : on échange simplement les faces
+@media (prefers-reduced-motion: reduce) {
+  .flashcard-inner {
+    transition: none;
+    transform: none !important;
+  }
+  .flashcard-back {
+    transform: none;
+    visibility: hidden;
+  }
+  .flashcard > input:checked + .flashcard-inner {
+    .flashcard-front {
+      visibility: hidden;
+    }
+    .flashcard-back {
+      visibility: visible;
+    }
+  }
+}
+
+// ---------------------------------------------------------------------
+// Page Révision : boutons et quiz
+// ---------------------------------------------------------------------
+
+.revision-tools {
+  background: var(--grim-card-front);
+  border: 1px solid var(--lightgray);
+  border-radius: var(--grim-radius);
+  box-shadow: var(--grim-shadow);
+  padding: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.revision-intro {
+  margin-top: 0;
+}
+
+.revision-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin: 0.6rem 0;
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+.rv-btn {
+  flex: 1 1 10rem;
+  min-height: 48px; // grande zone de toucher
+  padding: 0.6rem 1rem;
+  border-radius: 999px;
+  border: 1px solid var(--lightgray);
+  background: var(--light);
+  color: var(--dark);
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 3px solid var(--tertiary);
+    outline-offset: 2px;
+  }
+}
+
+.rv-primary {
+  background: var(--grim-gold);
+  border-color: var(--grim-gold);
+  color: var(--light);
+}
+
+.rv-ok {
+  border-color: #2e7d4f;
+  color: #2e7d4f;
+}
+
+.rv-ko {
+  border-color: #a6413a;
+  color: #a6413a;
+}
+
+:root[saved-theme="dark"] {
+  .rv-ok {
+    border-color: #7fd1a0;
+    color: #7fd1a0;
+  }
+  .rv-ko {
+    border-color: #f09a92;
+    color: #f09a92;
+  }
+}
+
+.quiz-panel[hidden],
+#revision-deck[hidden] {
+  display: none;
+}
+
+.quiz-status {
+  text-align: center;
+  color: var(--gray);
+  margin: 1rem 0 0.4rem;
+}
+
+.quiz-source {
+  font-size: 0.85rem;
+  color: var(--gray);
+  margin: 0 0 0.4rem;
+  text-align: center;
+}
+
+.quiz-stage {
+  max-width: 34rem;
+  margin: 0 auto;
+
+  .flashcard-inner {
+    min-height: 13rem;
+  }
+
+  .flashcard-text {
+    font-size: 1.15rem;
+  }
+}
+
+.quiz-end {
+  text-align: center;
+  padding: 1rem 0;
+}
+
+.quiz-end-title {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--grim-gold);
+  margin: 0;
+}
+
+// ---------------------------------------------------------------------
+// Luna : badges propres, outils de méthode venus du Grimoire
+// ---------------------------------------------------------------------
+
+@each $t in chapitre, notion, pratique, methode {
+  .type-#{$t} {
+    background: var(--b-#{$t}-bg);
+    color: var(--b-#{$t}-fg);
+  }
+}
+
+.type-origine,
+.type-phase {
+  background: transparent;
+  color: var(--gray);
+  border: 1px solid var(--lightgray);
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.method-origin {
+  margin: -0.4rem 0 1.2rem;
+  padding: 0.5rem 0.9rem;
+  border-left: 3px solid var(--b-methode-fg);
+  background: var(--b-methode-bg);
+  color: var(--b-methode-fg);
+  border-radius: 0 var(--grim-radius) var(--grim-radius) 0;
+  font-size: 0.9rem;
+}
+
+.revision-section {
+  margin: 2rem 0 0.5rem;
+  font-weight: 700;
+  font-size: 0.85rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--b-methode-fg);
+}

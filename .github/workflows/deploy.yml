@@ -1,0 +1,100 @@
+# Construit le site « Étude de Luna » à partir du coffre privé (dossier « Etude Luna » + outils de méthode
+# du Grimoire), le PROTÈGE par mot de passe (chaque page chiffrée avec le secret LUNA_PASSWORD),
+# puis le publie sur GitHub Pages.
+# Déclencheurs : toutes les 6 h, bouton manuel (Actions → « Construire et publier le site » → Run workflow),
+# à chaque modification de ce dépôt, et à la demande du coffre (voir GUIDE-TOM.md, étape bonus).
+name: Construire et publier le site
+
+on:
+  schedule:
+    - cron: "53 */6 * * *" # toutes les 6 heures (à h+53 min, heure UTC)
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Une seule publication à la fois ; une demande en attente remplace la précédente.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer ce dépôt (réglages, thème, scripts)
+        uses: actions/checkout@v7
+
+      - name: Vérifier que le jeton d'accès au coffre et le mot de passe existent
+        env:
+          COFFRE_TOKEN: ${{ secrets.COFFRE_TOKEN }}
+          LUNA_PASSWORD: ${{ secrets.LUNA_PASSWORD }}
+        run: |
+          ok=1
+          if [ -z "$COFFRE_TOKEN" ]; then
+            echo "::error title=Jeton manquant::Le secret COFFRE_TOKEN n'existe pas (ou est vide). Voir GUIDE-TOM.md, étape 2."; ok=0
+          fi
+          if [ ${#LUNA_PASSWORD} -lt 12 ]; then
+            echo "::error title=Mot de passe manquant::Le secret LUNA_PASSWORD est absent ou fait moins de 12 caractères. Voir GUIDE-TOM.md, étape 3."; ok=0
+          fi
+          [ "$ok" = 1 ]
+
+      - name: Récupérer UNIQUEMENT « Etude Luna » et « Etude magie » (pour les outils de méthode)
+        uses: actions/checkout@v7
+        with:
+          repository: Bgtmls/coffre-etude-magie
+          token: ${{ secrets.COFFRE_TOKEN }}
+          path: coffre
+          fetch-depth: 1
+          persist-credentials: false
+          sparse-checkout: |
+            Etude Luna
+            Etude magie
+
+      - name: Préparer, filtrer et marquer le contenu à chiffrer
+        env:
+          LUNA_PASSWORD: ${{ secrets.LUNA_PASSWORD }}
+        run: |
+          python3 scripts/prepare.py coffre content "$RUNNER_TEMP/manifest.json"
+          rm -rf coffre  # le reste du coffre n'est plus nécessaire
+
+      - name: Construire et chiffrer le site avec Quartz
+        id: quartz
+        uses: quartz-community/action@v1
+        with:
+          quartz-version: 5.4.2
+          directory: content
+          upload-pages-artifact: false
+
+      - name: Finitions (quiz, titres masqués, écran en français)
+        run: |
+          python3 scripts/finitions.py "${{ steps.quartz.outputs.output }}"
+          for f in "${{ steps.quartz.outputs.output }}"/static/scripts/*.js "${{ steps.quartz.outputs.output }}"/static/revision.js; do node --check "$f"; done
+
+      - name: Garde-fou (rien de privé, tout chiffré, aucun mot de passe)
+        env:
+          LUNA_PASSWORD: ${{ secrets.LUNA_PASSWORD }}
+        run: |
+          python3 scripts/verify.py "${{ steps.quartz.outputs.output }}" "$RUNNER_TEMP/manifest.json"
+          python3 scripts/verify_chiffrement.py "${{ steps.quartz.outputs.output }}" "$RUNNER_TEMP/manifest.json"
+          rm -rf content  # les notes en clair ne restent pas sur la machine
+
+      - name: Préparer la publication
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: ${{ steps.quartz.outputs.output }}
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publier sur GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
